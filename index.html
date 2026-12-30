@@ -1,0 +1,403 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Style Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      padding: 16px;
+    }
+    .calc-body {
+      width: 100%;
+      max-width: 360px;
+      background: #272b33;
+      border-radius: 18px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid #3c424d;
+    }
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .brand {
+      color: #e2e8f0;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 16px;
+    }
+    .model {
+      color: #94a3b8;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    .solar-panel {
+      width: 84px;
+      height: 22px;
+      background: #3a2f26;
+      border-radius: 4px;
+      border: 1px solid #1b1e24;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+    .solar-panel div {
+      background: #4d3b2c;
+      border-radius: 1px;
+    }
+    .display-wrap {
+      background: #c7d1b6;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25);
+      border: 2px solid #1e2228;
+    }
+    .indicators {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2f3825;
+      min-height: 15px;
+      margin-bottom: 2px;
+    }
+    .history {
+      text-align: right;
+      font-size: 13px;
+      color: #465239;
+      min-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .display {
+      text-align: right;
+      font-size: 36px;
+      font-weight: 700;
+      color: #161d10;
+      font-family: "Courier New", monospace;
+      letter-spacing: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    button {
+      height: 50px;
+      border: none;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #f8fafc;
+      background: #3d434e;
+      box-shadow: 0 3px 0 #1c2026;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.1s ease;
+    }
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1c2026;
+    }
+    button:hover { filter: brightness(1.08); }
+    .btn-mem {
+      background: #4b5563;
+      font-size: 14px;
+    }
+    .btn-op {
+      background: #334155;
+      font-size: 19px;
+    }
+    .btn-ac {
+      background: #c2410c;
+      box-shadow: 0 3px 0 #7c2d12;
+      font-size: 15px;
+    }
+    .btn-c {
+      background: #b91c1c;
+      box-shadow: 0 3px 0 #7f1d1d;
+      font-size: 15px;
+    }
+    .btn-eq {
+      background: #0f766e;
+      box-shadow: 0 3px 0 #115e59;
+      font-size: 22px;
+    }
+    .btn-plus {
+      grid-row: span 2;
+      height: 108px;
+      background: #334155;
+      font-size: 24px;
+    }
+    .btn-zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-body">
+    <div class="brand-bar">
+      <div>
+        <div class="brand">CITIZEN</div>
+        <div class="model">CLASSIC CT-512</div>
+      </div>
+      <div class="solar-panel" aria-hidden="true">
+        <div></div><div></div><div></div><div></div>
+      </div>
+    </div>
+
+    <div class="display-wrap">
+      <div class="indicators">
+        <span id="indM"></span>
+        <span id="indGT"></span>
+      </div>
+      <div class="history" id="history">&nbsp;</div>
+      <div class="display" id="display">0</div>
+    </div>
+
+    <div class="keys">
+      <button class="btn-mem" onclick="memAction('MC')">MC</button>
+      <button class="btn-mem" onclick="memAction('MR')">MR</button>
+      <button class="btn-mem" onclick="memAction('M-')">M-</button>
+      <button class="btn-mem" onclick="memAction('M+')">M+</button>
+      <button class="btn-mem" onclick="recallGT()">GT</button>
+
+      <button class="btn-ac" onclick="allClear()">AC</button>
+      <button class="btn-c" onclick="clearEntry()">C</button>
+      <button class="btn-op" onclick="backspace()">⌫</button>
+      <button class="btn-op" onclick="calcSqrt()">√</button>
+      <button class="btn-op" onclick="setOp('/')">÷</button>
+
+      <button onclick="appendNum('7')">7</button>
+      <button onclick="appendNum('8')">8</button>
+      <button onclick="appendNum('9')">9</button>
+      <button class="btn-op" onclick="calcPercent()">%</button>
+      <button class="btn-op" onclick="setOp('*')">×</button>
+
+      <button onclick="appendNum('4')">4</button>
+      <button onclick="appendNum('5')">5</button>
+      <button onclick="appendNum('6')">6</button>
+      <button class="btn-op" onclick="toggleSign()">±</button>
+      <button class="btn-op" onclick="setOp('-')">−</button>
+
+      <button onclick="appendNum('1')">1</button>
+      <button onclick="appendNum('2')">2</button>
+      <button onclick="appendNum('3')">3</button>
+      <button class="btn-eq" onclick="calculate()">=</button>
+      <button class="btn-plus" onclick="setOp('+')">+</button>
+
+      <button class="btn-zero" onclick="appendNum('0')">0</button>
+      <button onclick="appendNum('00')">00</button>
+      <button onclick="appendDot()">.</button>
+    </div>
+  </div>
+
+  <script>
+    let current = "0";
+    let previous = null;
+    let operator = null;
+    let resetNext = false;
+    let memory = 0;
+    let grandTotal = 0;
+
+    const displayEl = document.getElementById("display");
+    const historyEl = document.getElementById("history");
+    const indM = document.getElementById("indM");
+    const indGT = document.getElementById("indGT");
+
+    function updateScreen() {
+      displayEl.textContent = formatDisplay(current);
+      indM.textContent = memory !== 0 ? "M" : "";
+      indGT.textContent = grandTotal !== 0 ? "GT" : "";
+    }
+
+    function formatDisplay(val) {
+      if (val === "Error") return "Error";
+      const str = String(val);
+      if (str.length > 12) {
+        const num = Number(str);
+        if (Number.isFinite(num)) return num.toPrecision(8).replace(/\.?0+$/, "");
+      }
+      return str;
+    }
+
+    function appendNum(num) {
+      if (current === "Error" || resetNext) {
+        current = num === "00" ? "0" : num;
+        resetNext = false;
+      } else {
+        if (current === "0") {
+          current = num === "00" ? "0" : num;
+        } else if (current.length < 12) {
+          current += num;
+        }
+      }
+      updateScreen();
+    }
+
+    function appendDot() {
+      if (current === "Error" || resetNext) {
+        current = "0.";
+        resetNext = false;
+      } else if (!current.includes(".")) {
+        current += ".";
+      }
+      updateScreen();
+    }
+
+    function backspace() {
+      if (current === "Error" || resetNext) return;
+      current = current.length > 1 ? current.slice(0, -1) : "0";
+      updateScreen();
+    }
+
+    function clearEntry() {
+      current = "0";
+      resetNext = false;
+      updateScreen();
+    }
+
+    function allClear() {
+      current = "0";
+      previous = null;
+      operator = null;
+      resetNext = false;
+      grandTotal = 0;
+      historyEl.innerHTML = "&nbsp;";
+      updateScreen();
+    }
+
+    function toggleSign() {
+      if (current === "0" || current === "Error") return;
+      current = current.startsWith("-") ? current.slice(1) : "-" + current;
+      updateScreen();
+    }
+
+    function opSymbol(op) {
+      return { "+": "+", "-": "−", "*": "×", "/": "÷" }[op] || "";
+    }
+
+    function compute(a, b, op) {
+      if (op === "+") return a + b;
+      if (op === "-") return a - b;
+      if (op === "*") return a * b;
+      if (op === "/") return b === 0 ? "Error" : a / b;
+      return b;
+    }
+
+    function setOp(op) {
+      if (current === "Error") return;
+      const curNum = parseFloat(current);
+      if (operator && !resetNext && previous !== null) {
+        const res = compute(previous, curNum, operator);
+        if (res === "Error") {
+          current = "Error";
+          previous = null;
+          operator = null;
+          historyEl.innerHTML = "&nbsp;";
+          updateScreen();
+          return;
+        }
+        previous = res;
+        current = String(res);
+      } else {
+        previous = curNum;
+      }
+      operator = op;
+      resetNext = true;
+      historyEl.textContent = `${formatDisplay(previous)} ${opSymbol(op)}`;
+      updateScreen();
+    }
+
+    function calculate() {
+      if (operator === null || previous === null || current === "Error") return;
+      const curNum = parseFloat(current);
+      const res = compute(previous, curNum, operator);
+      historyEl.textContent = `${formatDisplay(previous)} ${opSymbol(operator)} ${formatDisplay(curNum)} =`;
+      if (res === "Error") {
+        current = "Error";
+      } else {
+        const clean = Math.round(res * 1e10) / 1e10;
+        current = String(clean);
+        grandTotal += clean;
+      }
+      previous = null;
+      operator = null;
+      resetNext = true;
+      updateScreen();
+    }
+
+    function calcPercent() {
+      if (current === "Error") return;
+      const curNum = parseFloat(current);
+      if (previous !== null && operator) {
+        const res = (previous * curNum) / 100;
+        current = String(Math.round(res * 1e10) / 1e10);
+      } else {
+        current = String(curNum / 100);
+      }
+      updateScreen();
+    }
+
+    function calcSqrt() {
+      if (current === "Error") return;
+      const num = parseFloat(current);
+      if (num < 0) {
+        current = "Error";
+      } else {
+        current = String(Math.round(Math.sqrt(num) * 1e10) / 1e10);
+      }
+      resetNext = true;
+      updateScreen();
+    }
+
+    function memAction(type) {
+      const val = parseFloat(current) || 0;
+      if (type === "MC") memory = 0;
+      if (type === "MR") {
+        current = String(memory);
+        resetNext = true;
+      }
+      if (type === "M+") memory += val;
+      if (type === "M-") memory -= val;
+      updateScreen();
+    }
+
+    function recallGT() {
+      current = String(Math.round(grandTotal * 1e10) / 1e10);
+      resetNext = true;
+      updateScreen();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key >= "0" && e.key <= "9") appendNum(e.key);
+      else if (e.key === ".") appendDot();
+      else if (["+", "-", "*", "/"].includes(e.key)) setOp(e.key);
+      else if (e.key === "Enter" || e.key === "=") calculate();
+      else if (e.key === "Backspace") backspace();
+      else if (e.key === "Escape") allClear();
+    });
+
+    updateScreen();
+  </script>
+</body>
+</html>
